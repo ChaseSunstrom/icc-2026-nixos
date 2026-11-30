@@ -1,7 +1,7 @@
 # Iowa Code Camp 2026 Presentation
 
-[Slides](https://www.mattjmorrison.com/icc-2026-nixos/presentation.html#/6)
-[Nginx Module](https://github.com/mattjmorrison/nixos-nginx-demo-module/)
+* [Slides](https://www.mattjmorrison.com/icc-2026-nixos/presentation.html#/6)
+* [Nginx Module](https://github.com/mattjmorrison/nixos-nginx-demo-module/)
 
 ## NixOS: Functional Programming for Your Operating System 
 
