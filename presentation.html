@@ -160,6 +160,13 @@
 .band h2 .num.gray{ background:var(--gray); }
 .band h2 .num.blue{ background:var(--blue); }
 .band h2 .num.green{ background:var(--green); }
+.band h2 .num.teal{ background:var(--teal); color:var(--navy); }
+.band h2 .num.cyan{ background:var(--cyan); color:var(--navy); }
+/* a short code sample on a white slide */
+.codeblock{ margin:0; background:var(--panel); border-left:8px solid var(--blue); border-radius:10px; padding:22px 30px;
+  font-family:Consolas,Menlo,monospace; font-size:23px; line-height:1.4; color:var(--navy); white-space:pre; }
+.codeblock .hl{ color:var(--navy-alt); font-weight:700; }
+.code-cap{ margin-top:22px !important; font-size:26px; }
 .t-stem{ width:3px; height:26px; background:var(--gray); }
 .t-ring{ width:112px; height:112px; border-radius:50%; border:12px solid var(--c); background:#fff; box-sizing:border-box;
   display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; line-height:1.05; padding:6px;
@@ -425,6 +432,8 @@ html.print-pdf .reveal .pdf-page > section.slide-section{ display:flex !importan
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">2</div><p class="t-label">Declarative</p></div>
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">3</div><p class="t-label">Immutable</p></div>
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">4</div><p class="t-label">Deterministic</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">5</div><p class="t-label">Ops</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">6</div><p class="t-label">Tradeoffs</p></div>
       </div>
     </div>
     <aside class="notes"><ul><li>Overlapping principles</li></ul></aside>
@@ -452,6 +461,8 @@ html.print-pdf .reveal .pdf-page > section.slide-section{ display:flex !importan
         <div class="t-step on"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">2</div><p class="t-label">Declarative</p></div>
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">3</div><p class="t-label">Immutable</p></div>
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">4</div><p class="t-label">Deterministic</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">5</div><p class="t-label">Ops</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">6</div><p class="t-label">Tradeoffs</p></div>
       </div>
     </div>
     <aside class="notes"></aside>
@@ -516,6 +527,8 @@ sudo nixos-rebuild switch
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">2</div><p class="t-label">Declarative</p></div>
         <div class="t-step on"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">3</div><p class="t-label">Immutable</p></div>
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">4</div><p class="t-label">Deterministic</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">5</div><p class="t-label">Ops</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">6</div><p class="t-label">Tradeoffs</p></div>
       </div>
     </div>
     <aside class="notes"></aside>
@@ -584,6 +597,8 @@ sudo nixos-rebuild switch --rollback
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">2</div><p class="t-label">Declarative</p></div>
         <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">3</div><p class="t-label">Immutable</p></div>
         <div class="t-step on"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">4</div><p class="t-label">Deterministic</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">5</div><p class="t-label">Ops</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">6</div><p class="t-label">Tradeoffs</p></div>
       </div>
     </div>
     <aside class="notes"></aside>
@@ -747,6 +762,167 @@ sudo nixos-rebuild switch
 curl localhost</code></pre></aside>
   </section>
 
+  <!-- Slide: Modules from git -->
+  <section class="slide-content">
+    <header class="band"><h2><span class="num green">4</span>Modules from Git</h2></header>
+    <div class="body">
+<pre class="codeblock">let
+  repo = <span class="hl">builtins.fetchGit</span> {
+    url = "https://github.com/mattjmorrison/nixos-nginx-demo-module.git";
+    rev = <span class="hl">"be1887c8b0bacc650323974036620b03fa79e3e8"</span>;
+  };
+in {
+  imports = [ "${repo}/nginx.nix" ];
+}</pre>
+      <p class="code-cap">Any git repo can hold a module. Pin the <code>rev</code> and it is still deterministic.</p>
+    </div>
+    <aside class="notes"><ul><li>Same module as the flake input demo, no flake required</li><li>A git commit is an explicit input, just like <code>flake.lock</code></li><li>Without <code>rev</code> you get whatever HEAD is today: a hidden input again (and pure/flake evaluation refuses it)</li><li>Share modules across teams: one repo, many machines</li></ul></aside>
+  </section>
+  <!-- Slide: Demo: Nginx Module with fetchGit -->
+  <section class="slide-statement demo">
+    <svg class="demo-icon" viewBox="0 0 150 150" role="img" aria-label="Terminal"><rect x="8" y="22" width="134" height="106" rx="14" fill="none" stroke="#18b8ee" stroke-width="8"/><path d="M8 50h134" stroke="#18b8ee" stroke-width="8"/><path d="M36 74l22 16-22 16" fill="none" stroke="#18b8ee" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 108h40" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>
+    <p class="kicker">Live Demo</p>
+    <h2 class="headline">Nginx Module with fetchGit</h2>
+    <div class="dots-left"><i class="d-red"></i><i class="d-green"></i><i class="d-cyan"></i><i class="d-blue"></i></div>
+    <aside class="notes"><pre><code># configuration.nix: swap the local file for the git one
+imports = [ ./git/nginx-fetchgit.nix ];   # was ./nginx.nix
+cat git/nginx-fetchgit.nix
+sudo nixos-rebuild switch
+curl localhost
+# iterate: push a change to the module repo, bump rev, rebuild
+git ls-remote https://github.com/mattjmorrison/nixos-nginx-demo-module HEAD
+sudo nixos-rebuild switch
+nixos-rebuild list-generations   # each rev is its own generation</code></pre></aside>
+  </section>
+  <!-- Slide: Roadmap, Ops -->
+  <section class="slide-content">
+    <header class="band"><h2>Up Next</h2></header>
+    <div class="body">
+      <div class="timeline">
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">1</div><p class="t-label">What is Nix?</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">2</div><p class="t-label">Declarative</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">3</div><p class="t-label">Immutable</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">4</div><p class="t-label">Deterministic</p></div>
+        <div class="t-step on"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">5</div><p class="t-label">Ops</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">6</div><p class="t-label">Tradeoffs</p></div>
+      </div>
+    </div>
+    <aside class="notes"></aside>
+  </section>
+  <!-- Slide: Ops -->
+  <section class="slide-content">
+    <header class="band"><h2><span class="num teal">5</span>Ops</h2></header>
+    <div class="body">
+      <div class="compare">
+        <div class="panel">
+          <h3 class="panel-h">One repo</h3>
+          <ul>
+            <li>Every machine is a config in git</li>
+            <li>Changes go through pull requests</li>
+            <li>History is your change log</li>
+          </ul>
+        </div>
+        <div class="compare-vs">&rarr;</div>
+        <div class="panel">
+          <h3 class="panel-h">Many machines</h3>
+          <ul>
+            <li>Build once, copy the result</li>
+            <li>Deploy over SSH</li>
+            <li>Roll back any host</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <aside class="notes"><ul><li>Everything so far was one laptop; the same ideas scale to a fleet</li><li>The build is the artifact: <code>nix copy</code> ships exact store paths</li><li>No drift: hosts converge on the config, not on a history of commands</li></ul></aside>
+  </section>
+  <!-- Slide: Ops tools -->
+  <section class="slide-content">
+    <header class="band"><h2><span class="num teal">5</span>Ops Tooling</h2></header>
+    <div class="body">
+      <dl class="terms">
+        <dt>nixos-rebuild</dt><dd>Built in. <code>--target-host</code> deploys to a remote machine</dd>
+        <dt>Colmena</dt><dd>Deploy a whole fleet from one file</dd>
+        <dt>NixOps</dt><dd>Provisions cloud machines, then deploys to them</dd>
+        <dt>nixos-hardware</dt><dd>Shared modules for specific laptops, boards and servers</dd>
+        <dt>Hydra</dt><dd>Nix's CI server: builds and caches every commit</dd>
+      </dl>
+    </div>
+    <aside class="notes"><ul><li>Example hive: <code>ops/hive.nix</code></li><li>nixos-hardware is just modules, the same idea as the nginx module</li><li>Hydra is what builds the public binary cache (cache.nixos.org)</li></ul></aside>
+  </section>
+  <!-- Slide: Demo: Same Config, Another Machine -->
+  <section class="slide-statement demo">
+    <svg class="demo-icon" viewBox="0 0 150 150" role="img" aria-label="Terminal"><rect x="8" y="22" width="134" height="106" rx="14" fill="none" stroke="#18b8ee" stroke-width="8"/><path d="M8 50h134" stroke="#18b8ee" stroke-width="8"/><path d="M36 74l22 16-22 16" fill="none" stroke="#18b8ee" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 108h40" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>
+    <p class="kicker">Live Demo</p>
+    <h2 class="headline">Same Config, Another Machine</h2>
+    <div class="dots-left"><i class="d-red"></i><i class="d-green"></i><i class="d-cyan"></i><i class="d-blue"></i></div>
+    <aside class="notes"><pre><code># 1. Same config, brand new machine: a throwaway VM
+nixos-rebuild build-vm --flake /etc/nixos#nixos
+./result/bin/run-nixos-vm     # curl localhost inside: same nginx page
+# 2. Same config, a real remote host (built here, copied over SSH)
+nixos-rebuild switch --flake /etc/nixos#nixos \
+  --target-host root@other-box
+curl other-box
+# 3. A fleet
+cat ops/hive.nix
+colmena apply</code></pre></aside>
+  </section>
+  <!-- Slide: Roadmap, Tradeoffs -->
+  <section class="slide-content">
+    <header class="band"><h2>Up Next</h2></header>
+    <div class="body">
+      <div class="timeline">
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">1</div><p class="t-label">What is Nix?</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">2</div><p class="t-label">Declarative</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">3</div><p class="t-label">Immutable</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">4</div><p class="t-label">Deterministic</p></div>
+        <div class="t-step dim"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">5</div><p class="t-label">Ops</p></div>
+        <div class="t-step on"><div class="t-bar"></div><div class="t-stem"></div><div class="t-ring">6</div><p class="t-label">Tradeoffs</p></div>
+      </div>
+    </div>
+    <aside class="notes"></aside>
+  </section>
+  <!-- Slide: Tradeoffs -->
+  <section class="slide-content">
+    <header class="band"><h2><span class="num cyan">6</span>Tradeoffs</h2></header>
+    <div class="body">
+      <div class="twocol">
+        <div class="col">
+          <p class="col-h blue">You get</p>
+          <ul>
+            <li>Reproducible systems</li>
+            <li>Instant, atomic rollbacks</li>
+            <li>Your whole OS in git</li>
+            <li>No configuration drift</li>
+          </ul>
+        </div>
+        <div class="col">
+          <p class="col-h red">You pay</p>
+          <ul>
+            <li>Disk space: old generations stay around</li>
+            <li>A new language to learn</li>
+            <li>Docs are scattered; flakes still marked experimental</li>
+            <li>Prebuilt Linux binaries often won't just run</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <aside class="notes"><ul><li>Immutability is why rollbacks work, and why the store grows</li><li>Binaries expect /lib, /usr: use nix-ld, steam-run or package them</li><li>Good fit: servers, fleets, dev machines you rebuild often</li></ul></aside>
+  </section>
+  <!-- Slide: Demo: The Cost of Keeping Everything -->
+  <section class="slide-statement demo">
+    <svg class="demo-icon" viewBox="0 0 150 150" role="img" aria-label="Terminal"><rect x="8" y="22" width="134" height="106" rx="14" fill="none" stroke="#18b8ee" stroke-width="8"/><path d="M8 50h134" stroke="#18b8ee" stroke-width="8"/><path d="M36 74l22 16-22 16" fill="none" stroke="#18b8ee" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 108h40" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg>
+    <p class="kicker">Live Demo</p>
+    <h2 class="headline">The Cost of Keeping Everything</h2>
+    <div class="dots-left"><i class="d-red"></i><i class="d-green"></i><i class="d-cyan"></i><i class="d-blue"></i></div>
+    <aside class="notes"><pre><code>du -sh /nix/store
+nixos-rebuild list-generations
+nix-store --gc --print-roots | head
+sudo nix-collect-garbage --delete-older-than 7d
+du -sh /nix/store
+sudo nix-store --optimise         # hard-link identical files
+# keep it tidy automatically: configuration.nix
+nix.gc = { automatic = true; options = "--delete-older-than 14d"; };</code></pre></aside>
+  </section>
   <!-- Slide 27: Thank you / Q&A -->
   <section class="slide-content">
     <header class="band"><h2>Questions?</h2></header>
